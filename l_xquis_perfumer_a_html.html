@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>L'Éxquis Parfums - Alta Perfumería</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-serif {
+      font-family: 'Playfair Display', serif;
+    }
+    /* Animaciones personalizadas */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-neutral-950 text-neutral-100 selection:bg-amber-400 selection:text-neutral-900 overflow-x-hidden min-h-screen">
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-gradient-to-r from-amber-950 via-neutral-900 to-amber-950 text-neutral-300 py-2 px-4 text-center text-xs tracking-widest font-light border-b border-amber-950/40">
+    COMPRA HOY Y RECIBE ENVASE DE VIAJE GRACIAS A NUESTRA EDICIÓN EXCLUSIVA 
+  </div>
+
+  <!-- Main Header -->
+  <header class="sticky top-0 z-40 bg-neutral-950/85 backdrop-blur-xl border-b border-neutral-900 px-6 md:px-12 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-1 cursor-pointer" onclick="switchTab('catalog')">
+      <span class="text-xl md:text-2xl font-serif tracking-[0.25em] text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-100 font-bold">
+        L'ÉXQUIS
+      </span>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <nav class="hidden md:flex items-center gap-8 text-xs uppercase tracking-widest text-neutral-400">
+      <button onclick="switchTab('catalog'); filterFamily('Todas');" id="nav-catalog" class="hover:text-amber-400 transition-colors text-amber-400 font-medium">
+        Colecciones
+      </button>
+      <button onclick="switchTab('scent-finder')" id="nav-scent-finder" class="hover:text-amber-400 transition-colors flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        Scent Finder
+      </button>
+      <button onclick="switchTab('orders')" id="nav-orders" class="hover:text-amber-400 transition-colors">
+        Mis Pedidos
+      </button>
+    </nav>
+
+    <!-- Header Actions -->
+    <div class="flex items-center gap-4">
+      <!-- Quick Favorites -->
+      <button onclick="showFavorites()" class="relative p-2 text-neutral-400 hover:text-rose-400 transition-colors" title="Mis Favoritos">
+        <svg id="fav-icon-nav" class="w-5 h-5 fill-rose-500 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+        <span id="fav-badge" class="absolute -top-1 -right-1 bg-rose-500 text-neutral-100 text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">2</span>
+      </button>
+
+      <!-- Cart Button -->
+      <button onclick="toggleCartDrawer(true)" class="bg-gradient-to-r from-amber-500/10 to-amber-400/20 hover:from-amber-500/20 hover:to-amber-400/30 text-amber-400 border border-amber-500/30 px-4 py-2 rounded-full flex items-center gap-2 text-sm transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+        <span id="cart-count-badge" class="font-semibold">0</span>
+        <span class="hidden md:inline font-light">| $<span id="cart-total-badge">0</span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="pb-24">
+    
+    <!-- VIEW 1: CATALOG -->
+    <div id="view-catalog">
+      <!-- Hero Banner -->
+      <section class="relative overflow-hidden py-16 md:py-24 px-6 md:px-12 bg-gradient-to-b from-neutral-900 to-neutral-950 border-b border-neutral-900">
+        <div class="absolute top-0 right-1/4 w-96 h-96 bg-amber-500/5 rounded-full blur-[100px]"></div>
+        <div class="absolute bottom-0 left-10 w-80 h-80 bg-indigo-500/5 rounded-full blur-[80px]"></div>
+        
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+          <span class="text-amber-400 text-xs uppercase tracking-[0.3em] block mb-4 font-semibold">Parfumerie Haute de Gamme</span>
+          <h1 class="text-4xl md:text-6xl font-serif font-light tracking-wide text-neutral-100 mb-6 leading-tight">
+            Descubre tu <span class="font-normal italic text-amber-200">firma olfativa</span>
+          </h1>
+          <p class="text-neutral-400 text-sm md:text-base max-w-xl mx-auto font-light leading-relaxed mb-8">
+            Fragancias de autor creadas con materias primas extraordinarias. Complejas, memorables y diseñadas para perdurar en la memoria.
+          </p>
+          <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+            <button onclick="switchTab('scent-finder')" class="w-full sm:w-auto bg-amber-400 hover:bg-amber-300 text-neutral-950 px-8 py-3.5 rounded-full font-medium text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-400/10">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+              Encontrar mi Perfume Ideal (Quiz)
+            </button>
+            <a href="#coleccion" class="w-full sm:w-auto border border-neutral-800 hover:border-amber-400/40 text-neutral-300 hover:text-neutral-100 px-8 py-3.5 rounded-full font-medium text-sm transition-all flex items-center justify-center">
+              Explorar Todo
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter Controls Bar -->
+      <section id="coleccion" class="max-w-7xl mx-auto px-6 md:px-12 py-12 scroll-mt-24">
+        <div class="flex flex-col md:flex-row gap-6 md:items-center justify-between pb-8 border-b border-neutral-900">
+          
+          <!-- Search -->
+          <div class="relative w-full md:w-80">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-neutral-500">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </span>
+            <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="Buscar notas o nombre..." class="w-full bg-neutral-900 border border-neutral-800 focus:border-amber-400 text-neutral-200 pl-10 pr-4 py-2.5 rounded-full text-sm outline-none transition-all placeholder:text-neutral-500">
+          </div>
+
+          <!-- Family Buttons -->
+          <div class="flex flex-wrap items-center gap-2 overflow-x-auto pb-2 md:pb-0" id="family-buttons-container">
+            <!-- Dynamic Buttons rendered via JS -->
+          </div>
+
+          <!-- Gender Filter -->
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-neutral-500">Perfil:</span>
+            <div class="bg-neutral-900 p-0.5 rounded-full border border-neutral-800 flex" id="gender-buttons-container">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Perfumes Grid -->
+        <div id="perfumes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-10">
+          <!-- Cards injected via JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: SCENT FINDER QUIZ -->
+    <div id="view-scent-finder" class="hidden max-w-3xl mx-auto px-6 py-12">
+      <div class="text-center mb-12">
+        <span class="text-amber-400 text-xs uppercase tracking-[0.25em] font-medium block mb-2">Asistente Inteligente</span>
+        <h2 class="text-3xl md:text-4xl font-serif font-light text-neutral-100">Encuentra Tu Sello Perfumado</h2>
+        <p class="text-neutral-400 text-xs md:text-sm max-w-lg mx-auto font-light leading-relaxed mt-2">
+          Responde 3 preguntas sencillas sobre tus gustos y el uso que planeas darle, y nuestro experto digital seleccionará tu match ideal de catálogo.
+        </p>
+      </div>
+
+      <div class="bg-neutral-900/60 border border-neutral-800 rounded-3xl p-8 md:p-12 relative overflow-hidden shadow-2xl">
+        <div class="absolute top-0 right-0 w-48 h-48 bg-amber-500/5 rounded-full blur-3xl"></div>
+        
+        <!-- Step Indicator -->
+        <div id="quiz-progress-bar" class="flex gap-2 mb-10 justify-center">
+          <!-- Rendered via JS -->
+        </div>
+
+        <!-- Step content box -->
+        <div id="quiz-step-content">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: ORDERS -->
+    <div id="view-orders" class="hidden max-w-4xl mx-auto px-6 py-12">
+      <h2 class="text-2xl font-serif text-neutral-100 mb-8 flex items-center gap-3">
+        <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Tus Pedidos en L'Éxquis
+      </h2>
+
+      <div id="orders-list-container" class="space-y-6">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FRAGRANCE DETAIL MODAL -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-neutral-950 border border-neutral-800 w-full max-w-2xl rounded-3xl overflow-hidden relative shadow-2xl animate-fadeIn">
+      <button onclick="closeDetailModal()" class="absolute top-4 right-4 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 p-2 rounded-full text-neutral-400 hover:text-neutral-200 transition-colors z-10">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div id="detail-modal-body">
+        <!-- Rendered via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- CART DRAWER -->
+  <div id="cart-drawer" class="hidden fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm flex justify-end">
+    <div class="w-full max-w-md bg-neutral-950 border-l border-neutral-900 h-full flex flex-col shadow-2xl">
+      <div class="p-6 border-b border-neutral-900 flex items-center justify-between">
+        <h3 class="text-lg font-serif text-neutral-100 flex items-center gap-2">
+          <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          Carrito de Compras
+        </h3>
+        <button onclick="toggleCartDrawer(false)" class="bg-neutral-900 hover:bg-neutral-800 p-2 rounded-full text-neutral-400 hover:text-neutral-200 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+        <!-- Cart Items -->
+      </div>
+
+      <div id="cart-footer-container" class="p-6 border-t border-neutral-900 bg-neutral-950">
+        <!-- Cart Totals and Checkout -->
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT MODAL -->
+  <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-neutral-950 border border-neutral-800 w-full max-w-xl rounded-3xl overflow-hidden relative shadow-2xl animate-fadeIn">
+      <button onclick="closeCheckoutModal()" class="absolute top-4 right-4 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 p-2 rounded-full text-neutral-400 hover:text-neutral-200 transition-colors z-10">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div class="p-6 md:p-8">
+        <!-- Steps Indicator -->
+        <div class="flex items-center justify-between mb-8">
+          <div class="flex items-center gap-2">
+            <span id="step-1-badge" class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center bg-amber-400 text-neutral-900">1</span>
+            <span class="text-xs text-neutral-400">Entrega</span>
+          </div>
+          <div class="h-px bg-neutral-800 flex-1 mx-4"></div>
+          <div class="flex items-center gap-2">
+            <span id="step-2-badge" class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center bg-neutral-900 text-neutral-500">2</span>
+            <span class="text-xs text-neutral-400">Pago</span>
+          </div>
+          <div class="h-px bg-neutral-800 flex-1 mx-4"></div>
+          <div class="flex items-center gap-2">
+            <span id="step-3-badge" class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center bg-neutral-900 text-neutral-500">3</span>
+            <span class="text-xs text-neutral-400">Listo</span>
+          </div>
+        </div>
+
+        <div id="checkout-step-content">
+          <!-- Step Forms Injected -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-neutral-900 bg-neutral-950 py-12 px-6 md:px-12 text-center text-xs text-neutral-500">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="text-left">
+        <span class="font-serif tracking-widest text-sm text-amber-400 block mb-2">L'ÉXQUIS PARFUMS</span>
+        <p class="font-light text-neutral-400 max-w-xs leading-relaxed">
+          Alta Perfumería Boutique. Cada una de nuestras fórmulas representa la obsesión por el detalle y el refinamiento artístico.
+        </p>
+      </div>
+      <div class="flex items-center gap-6">
+        <button onclick="switchTab('catalog'); filterFamily('Todas');" class="hover:text-neutral-300 transition-colors">Colecciones</button>
+        <button onclick="switchTab('scent-finder')" class="hover:text-neutral-300 transition-colors">Scent Finder</button>
+        <button onclick="switchTab('orders')" class="hover:text-neutral-300 transition-colors">Pedidos</button>
+      </div>
+      <div>
+        <span class="block mb-2 font-medium">Soporte y Garantías</span>
+        <p class="font-light text-neutral-400">Envíos VIP Express gratuitos</p>
+      </div>
+    </div>
+    <div class="mt-12 pt-6 border-t border-neutral-900 text-[10px] flex flex-col sm:flex-row justify-between items-center gap-4 text-neutral-600">
+      <span>&copy; 2026 L'Éxquis Parfumerie. Todos los derechos reservados.</span>
+      <span>Creado con excelencia para los amantes de las fragancias exclusivas.</span>
+    </div>
+  </footer>
+
+  <!-- APPLICATION LOGIC IN JAVASCRIPT -->
+  <script>
+    // --- PERFUME DATA ---
+    const PERFUMES_DATA = [
+      {
+        id: 1,
+        name: "Aura Impériale",
+        brand: "Maison d'Éxquis",
+        family: "Amaderado",
+        price50ml: 120,
+        price100ml: 185,
+        rating: 4.9,
+        reviewsCount: 124,
+        description: "Una fragancia majestuosa y misteriosa que rinde homenaje a maderas preciosas y resinas exóticas. Perfecta para noches de gala.",
+        notes: { top: "Azafrán, Cardamomo", heart: "Oud de Camboya, Rosa de Damasco", base: "Sándalo, Cuero, Ámbar gris" },
+        color: "from-amber-950 to-amber-700",
+        intensity: "Intensa",
+        gender: "Unisex"
+      },
+      {
+        id: 2,
+        name: "Nuit Étoilée",
+        brand: "L'Éxquis Privé",
+        family: "Floral",
+        price50ml: 95,
+        price100ml: 150,
+        rating: 4.8,
+        reviewsCount: 98,
+        description: "La frescura de la noche capturada en un jardín secreto. Un soplo magnético de flores blancas envueltas en almizcle sedoso.",
+        notes: { top: "Bergamota de Calabria, Pera", heart: "Jazmín Sambac, Nardo, Flor de Azahar", base: "Almizcle Blanco, Vainilla de Madagascar" },
+        color: "from-blue-950 to-indigo-900",
+        intensity: "Moderada",
+        gender: "Femenino"
+      },
+      {
+        id: 3,
+        name: "Verveine Fraîche",
+        brand: "Maison d'Éxquis",
+        family: "Cítrico",
+        price50ml: 85,
+        price100ml: 130,
+        rating: 4.7,
+        reviewsCount: 82,
+        description: "Un estallido estimulante de cítricos mediterráneos combinados con hierbas frescas recién cortadas. Vitalidad pura.",
+        notes: { top: "Verbena de Limón, Pomelo, Menta", heart: "Té Verde, Jengibre, Albahaca", base: "Vetiver, Cedro Blanco" },
+        color: "from-emerald-950 to-teal-800",
+        intensity: "Fresca / Ligera",
+        gender: "Unisex"
+      },
+      {
+        id: 4,
+        name: "Chocolat d'Or",
+        brand: "L'Éxquis Gourmand",
+        family: "Dulce",
+        price50ml: 110,
+        price100ml: 170,
+        rating: 4.9,
+        reviewsCount: 145,
+        description: "Una tentación olfativa de alta repostería. El cacao más puro fundido con ámbar cálido y un toque sutil de licor de cereza.",
+        notes: { top: "Licor de Cereza, Almendra Amarga", heart: "Absoluto de Cacao, Caramelo Tostado", base: "Vainilla Bourbon, Haba Tonka, Pachulí" },
+        color: "from-orange-950 to-amber-900",
+        intensity: "Muy Intensa",
+        gender: "Unisex"
+      },
+      {
+        id: 5,
+        name: "Santal Impérial",
+        brand: "L'Éxquis Privé",
+        family: "Amaderado",
+        price50ml: 130,
+        price100ml: 195,
+        rating: 5.0,
+        reviewsCount: 64,
+        description: "Sándalo cremoso de la más alta calidad, envuelto en un abrazo especiado de cardamomo y papiro. Una firma olfativa inolvidable.",
+        notes: { top: "Cardamomo, Violeta", heart: "Papiro de Egipto, Iris, Cuero suave", base: "Sándalo de Mysore, Cedro de Virginia, Ámbar" },
+        color: "from-yellow-950 to-amber-800",
+        intensity: "Intensa",
+        gender: "Masculino"
+      },
+      {
+        id: 6,
+        name: "Pivoine Rose",
+        brand: "Maison d'Éxquis",
+        family: "Floral",
+        price50ml: 90,
+        price100ml: 140,
+        rating: 4.6,
+        reviewsCount: 77,
+        description: "La delicadeza personificada. Pétalos sedosos de peonía mojados por el rocío matinal, entrelazados con rosas frescas y lichi dulce.",
+        notes: { top: "Lichi, Frambuesa, Pimienta Rosa", heart: "Peonía Rosa, Rosa de Grasse", base: "Almizcle, Maderas Blancas" },
+        color: "from-rose-950 to-pink-900",
+        intensity: "Moderada",
+        gender: "Femenino"
+      }
+    ];
+
+    // --- STATE MANAGEMENT ---
+    let activeTab = 'catalog';
+    let searchQuery = '';
+    let selectedFamily = 'Todas';
+    let selectedGender = 'Todos';
+    let cart = [];
+    let favorites = [1, 4];
+    let selectedPerfume = null;
+    let selectedSize = '100ml';
+    let quizStep = 0;
+    let quizAnswers = { gender: '', vibe: '', intensity: '' };
+    let recommendedPerfume = null;
+    let checkoutStep = 1;
+    let deliveryData = { name: '', email: '', address: '', city: '' };
+    let paymentData = { cardNum: '', expiry: '', cvv: '' };
+    let orders = [
+      {
+        id: "LX-9034",
+        date: "03 Jun 2026",
+        items: [{ name: "Aura Impériale", size: "100ml", qty: 1, price: 185 }],
+        total: 185,
+        status: "En Camino"
+      }
+    ];
+
+    // --- INITIALIZATION ---
+    window.onload = function() {
+      renderFamilyButtons();
+      renderGenderButtons();
+      renderPerfumesGrid();
+      renderCart();
+      renderOrders();
+      renderQuizStep();
+    };
+
+    // --- TOAST SYSTEM ---
+    function triggerToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = "bg-neutral-900 border border-amber-400/40 px-6 py-3 rounded-full text-sm font-medium shadow-2xl flex items-center gap-2 animate-bounce my-2 text-neutral-100";
+      toast.innerHTML = `<span class="text-amber-400">✨</span> <span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+
+    // --- NAVIGATION ---
+    function switchTab(tab) {
+      activeTab = tab;
+      ['catalog', 'scent-finder', 'orders'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        const navBtn = document.getElementById(`nav-${t}`);
+        if(navBtn) navBtn.classList.remove('text-amber-400', 'font-medium');
+      });
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+      const activeNav = document.getElementById(`nav-${tab}`);
+      if(activeNav) activeNav.classList.add('text-amber-400', 'font-medium');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- FILTERS & CATALOG ---
+    function handleSearch(val) {
+      searchQuery = val;
+      renderPerfumesGrid();
+    }
+
+    function filterFamily(family) {
+      selectedFamily = family;
+      renderFamilyButtons();
+      renderPerfumesGrid();
+    }
+
+    function filterGender(gender) {
+      selectedGender = gender;
+      renderGenderButtons();
+      renderPerfumesGrid();
+    }
+
+    function renderFamilyButtons() {
+      const families = ['Todas', 'Amaderado', 'Floral', 'Cítrico', 'Dulce'];
+      const container = document.getElementById('family-buttons-container');
+      container.innerHTML = `<span class="text-xs text-neutral-500 mr-2 flex items-center gap-1">Familias:</span>` + 
+        families.map(f => `
+          <button onclick="filterFamily('${f}')" class="px-4 py-1.5 rounded-full text-xs transition-all ${selectedFamily === f ? 'bg-amber-400 text-neutral-950 font-semibold shadow' : 'bg-neutral-900 border border-neutral-800 hover:border-neutral-700 text-neutral-400 hover:text-neutral-200'}">
+            ${f}
+          </button>
+        `).join('');
+    }
+
+    function renderGenderButtons() {
+      const genders = ['Todos', 'Masculino', 'Femenino', 'Unisex'];
+      const container = document.getElementById('gender-buttons-container');
+      container.innerHTML = genders.map(g => `
+        <button onclick="filterGender('${g}')" class="px-3 py-1 rounded-full text-[11px] transition-all ${selectedGender === g ? 'bg-neutral-800 text-amber-300 font-semibold' : 'text-neutral-400 hover:text-neutral-200'}">
+          ${g}
+        </button>
+      `).join('');
+    }
+
+    function renderPerfumesGrid() {
+      const grid = document.getElementById('perfumes-grid');
+      const filtered = PERFUMES_DATA.filter(perfume => {
+        const matchesSearch = perfume.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                              perfume.family.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesFamily = selectedFamily === 'Todas' || perfume.family === selectedFamily;
+        const matchesGender = selectedGender === 'Todos' || perfume.gender === selectedGender || perfume.gender === 'Unisex';
+        return matchesSearch && matchesFamily && matchesGender;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-20 text-center bg-neutral-900/40 rounded-3xl border border-neutral-900">
+            <p class="text-neutral-400 text-base mb-2">No se encontraron fragancias con esos filtros</p>
+            <button onclick="filterFamily('Todas'); filterGender('Todos'); handleSearch('');" class="text-amber-400 underline text-sm">
+              Limpiar Filtros
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(perfume => {
+        const isFav = favorites.includes(perfume.id);
+        return `
+          <div class="group bg-gradient-to-b from-neutral-900/60 to-neutral-950 border border-neutral-900 hover:border-amber-400/20 rounded-3xl p-6 transition-all duration-300 flex flex-col hover:shadow-2xl">
+            <!-- Bottle Box -->
+            <div class="relative h-60 bg-neutral-900/80 rounded-2xl flex items-center justify-center overflow-hidden mb-6 group-hover:scale-[1.02] transition-transform duration-300">
+              <div class="absolute inset-0 bg-gradient-to-br ${perfume.color} opacity-20 blur-xl transition-opacity group-hover:opacity-30"></div>
+              
+              <button onclick="toggleFavorite(${perfume.id})" class="absolute top-4 right-4 z-10 bg-neutral-950/80 hover:bg-neutral-950 border border-neutral-800 p-2.5 rounded-full text-neutral-400 hover:text-rose-400 transition-colors">
+                <svg class="w-4 h-4 ${isFav ? 'fill-rose-500 text-rose-500' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+              </button>
+
+              <span class="absolute top-4 left-4 bg-neutral-950/85 border border-neutral-800 text-neutral-300 text-[10px] px-3 py-1 rounded-full uppercase tracking-wider">
+                ${perfume.family}
+              </span>
+
+              <!-- Bottle Render -->
+              <div class="relative flex flex-col items-center">
+                <div class="w-8 h-4 rounded-t-sm bg-gradient-to-b from-amber-200 to-amber-500 border border-amber-300/40 shadow-lg"></div>
+                <div class="w-12 h-1 bg-neutral-800"></div>
+                <div class="w-20 h-28 rounded-xl bg-neutral-950/50 backdrop-blur border-2 border-amber-400/40 relative flex items-center justify-center p-2 mt-0.5 shadow-2xl">
+                  <div class="absolute inset-x-2 bottom-2 top-8 rounded-lg bg-gradient-to-t from-amber-500/40 to-amber-200/10"></div>
+                  <div class="w-full h-full flex items-center justify-center flex-col z-10">
+                    <span class="font-serif text-[10px] tracking-widest text-center text-amber-200 leading-tight">L'ÉXQUIS</span>
+                    <div class="w-8 h-0.5 bg-amber-400/40 my-1"></div>
+                    <span class="text-[7px] text-neutral-400 text-center uppercase tracking-tighter">${perfume.name.split(' ')[0]}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="absolute bottom-3 left-4 text-[11px] text-neutral-400 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                <span>Intensidad: ${perfume.intensity}</span>
+              </div>
+            </div>
+
+            <!-- Content -->
+            <div class="flex-1 flex flex-col">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs text-amber-400/80 font-light tracking-wide">${perfume.brand}</span>
+                <div class="flex items-center gap-1 text-amber-400 text-xs">
+                  <span>★</span>
+                  <span class="font-medium">${perfume.rating}</span>
+                </div>
+              </div>
+
+              <h3 class="text-lg font-serif font-medium text-neutral-100 group-hover:text-amber-300 transition-colors mb-2">${perfume.name}</h3>
+              <p class="text-neutral-400 text-xs font-light line-clamp-2 leading-relaxed mb-4">${perfume.description}</p>
+
+              <!-- Notes -->
+              <div class="grid grid-cols-3 gap-1 py-2 bg-neutral-900/30 rounded-lg px-2 text-center text-[10px] text-neutral-400 border border-neutral-900 mb-6">
+                <div>
+                  <div class="text-[8px] uppercase tracking-wider text-amber-400/60">Salida</div>
+                  <div class="truncate font-light">${perfume.notes.top.split(',')[0]}</div>
+                </div>
+                <div class="border-x border-neutral-800">
+                  <div class="text-[8px] uppercase tracking-wider text-amber-400/60">Corazón</div>
+                  <div class="truncate font-light">${perfume.notes.heart.split(',')[0]}</div>
+                </div>
+                <div>
+                  <div class="text-[8px] uppercase tracking-wider text-amber-400/60">Fondo</div>
+                  <div class="truncate font-light">${perfume.notes.base.split(',')[0]}</div>
+                </div>
+              </div>
+
+              <!-- Footer Actions -->
+              <div class="mt-auto pt-4 border-t border-neutral-900/60 flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] text-neutral-500 block">Precio (100ml)</span>
+                  <span class="text-xl font-serif text-amber-300 font-semibold">$${perfume.price100ml}</span>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="openDetailModal(${perfume.id})" class="bg-neutral-900 hover:bg-neutral-800 text-neutral-300 text-xs font-medium px-4 py-2.5 rounded-full transition-all border border-neutral-800">
+                    Ver Notas
+                  </button>
+                  <button onclick="addToCart(${perfume.id}, '100ml')" class="bg-amber-400 hover:bg-amber-300 text-neutral-950 p-2.5 rounded-full transition-all shadow-md shadow-amber-400/5 hover:scale-105">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- FAVORITES ---
+    function toggleFavorite(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(favId => favId !== id);
+        triggerToast("Eliminado de favoritos");
+      } else {
+        favorites.push(id);
+        triggerToast("Añadido a favoritos ❤️");
+      }
+      document.getElementById('fav-badge').innerText = favorites.length;
+      renderPerfumesGrid();
+    }
+
+    function showFavorites() {
+      switchTab('catalog');
+      triggerToast(`Mostrando tus ${favorites.length} favoritos`);
+    }
+
+    // --- CART ---
+    function addToCart(perfumeId, size) {
+      const perfume = PERFUMES_DATA.find(p => p.id === perfumeId);
+      const price = size === '50ml' ? perfume.price50ml : perfume.price100ml;
+      const existing = cart.find(item => item.id === perfumeId && item.size === size);
+
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...perfume, selectedPrice: price, size, qty: 1 });
+      }
+      triggerToast(`Añadido al carrito: ${perfume.name} (${size})`);
+      renderCart();
+    }
+
+    function updateCartQty(id, size, delta) {
+      const idx = cart.findIndex(item => item.id === id && item.size === size);
+      if (idx > -1) {
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const total = cart.reduce((sum, item) => sum + (item.selectedPrice * item.qty), 0);
+      document.getElementById('cart-count-badge').innerText = cart.length;
+      document.getElementById('cart-total-badge').innerText = total;
+
+      const itemsContainer = document.getElementById('cart-items-container');
+      const footerContainer = document.getElementById('cart-footer-container');
+
+      if (cart.length === 0) {
+        itemsContainer.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12">
+            <svg class="w-12 h-12 text-neutral-800 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            <p class="text-neutral-400 text-sm mb-2">Tu carrito está vacío</p>
+            <p class="text-neutral-600 text-xs max-w-xs leading-relaxed">
+              Añade fragancias de nuestro exclusivo catálogo o realiza el test olfativo.
+            </p>
+          </div>
+        `;
+        footerContainer.innerHTML = '';
+        return;
+      }
+
+      itemsContainer.innerHTML = cart.map(item => `
+        <div class="flex gap-4 p-4 bg-neutral-900/40 border border-neutral-900 rounded-2xl relative">
+          <div class="w-14 h-14 rounded-xl bg-gradient-to-br ${item.color} opacity-20 shrink-0 absolute"></div>
+          <div class="w-14 h-14 rounded-xl bg-neutral-900 border border-neutral-800 shrink-0 flex items-center justify-center z-10">
+            <span class="text-[10px] text-amber-400 font-bold tracking-widest">${item.name.slice(0, 3).toUpperCase()}</span>
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-1 mb-1">
+              <h4 class="text-sm font-semibold text-neutral-200 truncate">${item.name}</h4>
+              <span class="text-sm text-amber-300 font-serif font-semibold">$${item.selectedPrice * item.qty}</span>
+            </div>
+            <span class="text-xs text-neutral-500 block mb-2">${item.brand} | ${item.size}</span>
+            
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2 bg-neutral-950 border border-neutral-800 p-1 rounded-full">
+                <button onclick="updateCartQty(${item.id}, '${item.size}', -1)" class="p-1 text-neutral-400 hover:text-neutral-200">-</button>
+                <span class="text-xs text-neutral-200 w-4 text-center font-semibold font-mono">${item.qty}</span>
+                <button onclick="updateCartQty(${item.id}, '${item.size}', 1)" class="p-1 text-neutral-400 hover:text-neutral-200">+</button>
+              </div>
+              <button onclick="updateCartQty(${item.id}, '${item.size}', -${item.qty})" class="text-xs text-neutral-500 hover:text-rose-400 transition-colors">
+                Eliminar
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      footerContainer.innerHTML = `
+        <div class="space-y-2 mb-6">
+          <div class="flex justify-between text-xs text-neutral-400"><span>Subtotal</span><span>$${total}</span></div>
+          <div class="flex justify-between text-xs text-neutral-400"><span>Envío Premium</span><span class="text-emerald-400">Gratuito</span></div>
+          <div class="h-px bg-neutral-900 my-2"></div>
+          <div class="flex justify-between text-sm font-semibold"><span>Total Estimado</span><span class="text-amber-400 font-serif text-lg">$${total}</span></div>
+        </div>
+        <button onclick="toggleCartDrawer(false); openCheckoutModal();" class="w-full bg-amber-400 hover:bg-amber-300 text-neutral-950 py-3.5 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-2 shadow-lg">
+          Continuar con la Compra →
+        </button>
+      `;
+    }
+
+    function toggleCartDrawer(open) {
+      document.getElementById('cart-drawer').classList.toggle('hidden', !open);
+    }
+
+    // --- FRAGRANCE DETAIL MODAL ---
+    function openDetailModal(id) {
+      selectedPerfume = PERFUMES_DATA.find(p => p.id === id);
+      selectedSize = '100ml';
+      renderDetailModal();
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    function renderDetailModal() {
+      if(!selectedPerfume) return;
+      const isFav = favorites.includes(selectedPerfume.id);
+      const body = document.getElementById('detail-modal-body');
+
+      body.innerHTML = `
+        <div class="p-6 md:p-8 relative">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span class="text-amber-400 uppercase tracking-widest">${selectedPerfume.brand}</span>
+            <span class="bg-neutral-900 px-3 py-1 rounded-full text-neutral-300 font-mono">${selectedPerfume.gender}</span>
+          </div>
+
+          <h3 class="text-2xl md:text-3xl font-serif text-neutral-100 mb-2">${selectedPerfume.name}</h3>
+          <p class="text-neutral-400 text-xs md:text-sm font-light leading-relaxed mb-6">${selectedPerfume.description}</p>
+
+          <h4 class="text-xs uppercase tracking-widest text-amber-400 font-semibold mb-3">Pirámide Olfativa</h4>
+          <div class="bg-neutral-900/60 rounded-2xl border border-neutral-800 overflow-hidden mb-6">
+            <div class="p-4 border-b border-neutral-800 flex gap-4">
+              <div class="text-xs uppercase tracking-widest text-amber-400 font-semibold w-24 shrink-0">● Salida</div>
+              <div><span class="text-xs text-neutral-300 block">${selectedPerfume.notes.top}</span><span class="text-[10px] text-neutral-500 italic">Se percibe los primeros 15 minutos, frescura inmediata.</span></div>
+            </div>
+            <div class="p-4 border-b border-neutral-800 flex gap-4">
+              <div class="text-xs uppercase tracking-widest text-amber-400 font-semibold w-24 shrink-0">● Corazón</div>
+              <div><span class="text-xs text-neutral-300 block">${selectedPerfume.notes.heart}</span><span class="text-[10px] text-neutral-500 italic">El alma del perfume. Define el carácter durante horas.</span></div>
+            </div>
+            <div class="p-4 flex gap-4">
+              <div class="text-xs uppercase tracking-widest text-amber-400 font-semibold w-24 shrink-0">● Fondo</div>
+              <div><span class="text-xs text-neutral-300 block">${selectedPerfume.notes.base}</span><span class="text-[10px] text-neutral-500 italic">Persiste en ropa y piel durante días.</span></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-neutral-900">
+            <div>
+              <span class="text-xs text-neutral-500 block mb-2">Tamaño del Frasco:</span>
+              <div class="flex gap-2">
+                <button onclick="selectedSize='50ml'; renderDetailModal();" class="px-4 py-2 rounded-full text-xs font-semibold border transition-all ${selectedSize === '50ml' ? 'bg-amber-400 border-amber-400 text-neutral-950' : 'bg-neutral-900 border-neutral-800 text-neutral-400'}">50ml ($${selectedPerfume.price50ml})</button>
+                <button onclick="selectedSize='100ml'; renderDetailModal();" class="px-4 py-2 rounded-full text-xs font-semibold border transition-all ${selectedSize === '100ml' ? 'bg-amber-400 border-amber-400 text-neutral-950' : 'bg-neutral-900 border-neutral-800 text-neutral-400'}">100ml ($${selectedPerfume.price100ml})</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="addToCart(${selectedPerfume.id}, '${selectedSize}'); closeDetailModal();" class="bg-amber-400 hover:bg-amber-300 text-neutral-950 px-6 py-3 rounded-full text-xs font-semibold">
+                Añadir al Carrito
+              </button>
+              <button onclick="toggleFavorite(${selectedPerfume.id}); renderDetailModal();" class="bg-neutral-900 border border-neutral-800 text-neutral-300 p-3 rounded-full">
+                ♥
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- QUIZ (SCENT FINDER) ---
+    function renderQuizStep() {
+      const container = document.getElementById('quiz-step-content');
+      const progress = document.getElementById('quiz-progress-bar');
+
+      progress.innerHTML = [0, 1, 2, 3].map(step => `
+        <div class="h-1 rounded-full transition-all duration-300 ${step <= quizStep ? 'bg-amber-400 w-12' : 'bg-neutral-800 w-6'}"></div>
+      `).join('');
+
+      if (quizStep === 0) {
+        container.innerHTML = `
+          <div>
+            <h3 class="text-lg md:text-xl font-serif text-neutral-100 text-center mb-8">¿Cuál es tu preferencia de perfil de género?</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <button onclick="answerQuiz('gender', 'Femenino')" class="bg-neutral-950 hover:bg-neutral-900 border border-neutral-800 p-6 rounded-2xl text-center">
+                <div class="text-amber-400 font-serif mb-2">Perfumes Femeninos</div>
+                <div class="text-xs text-neutral-400">Ricos en acordes florales, dulces e intensos o frescos.</div>
+              </button>
+              <button onclick="answerQuiz('gender', 'Masculino')" class="bg-neutral-950 hover:bg-neutral-900 border border-neutral-800 p-6 rounded-2xl text-center">
+                <div class="text-amber-400 font-serif mb-2">Perfumes Masculinos</div>
+                <div class="text-xs text-neutral-400">Acordes secos, amaderados, cuero y especies nobles.</div>
+              </button>
+              <button onclick="answerQuiz('gender', 'Ambos')" class="bg-neutral-950 hover:bg-neutral-900 border border-neutral-800 p-6 rounded-2xl text-center">
+                <div class="text-amber-400 font-serif mb-2">Unisex / Sin género</div>
+                <div class="text-xs text-neutral-400">Obras de arte olfativas balanceadas que trascienden géneros.</div>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (quizStep === 1) {
+        container.innerHTML = `
+          <div>
+            <h3 class="text-lg md:text-xl font-serif text-neutral-100 text-center mb-8">¿Qué atmósfera o actitud quieres evocar?</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <button onclick="answerQuiz('vibe', 'Fresco/Energizante')" class="bg-neutral-950 hover:bg-neutral-900 border border-neutral-800 p-6 rounded-2xl text-left">
+                <div class="text-amber-400 font-serif text-sm mb-1">🍃 Fresco y Energizante</div>
+                <div class="text-[11px] text-neutral-400">Hierbas mediterráneas, cítricos, vitalidad limpia.</div>
+              </button>
+              <button onclick="answerQuiz('vibe', 'Elegante/Seductor')" class="bg-neutral-950 hover:bg-neutral-900 border border-neutral-800 p-6 rounded-2xl text-left">
+                <div class="text-amber-400 font-serif text-sm mb-1">🕶️ Elegancia Impasible</div>
+                <div class="text-[11px] text-neutral-400">Madera de Oud, maderas ahumadas, sándalo elegante.</div>
+              </button>
+              <button onclick="answerQuiz('vibe', 'Romántico/Sensual')" class="bg-neutral-950 hover:bg-neutral-900 border border-neutral-800 p-6 rounded-2xl text-left">
+                <div class="text-amber-400 font-serif text-sm mb-1">🌹 Romántico y Magnético</div>
+                <div class="text-[11px] text-neutral-400">Flores opulentas, jerez amargo, jazmines o rosas.</div>
+              </button>
+              <button onclick="answerQuiz('vibe', 'Acogedor/Dulce')" class="bg-neutral-950 hover:bg-neutral-900 border border-neutral-800 p-6 rounded-2xl text-left">
+                <div class="text-amber-400 font-serif text-sm mb-1">🍫 Cálido y Tentador (Gourmand)</div>
+                <div class="text-[11px] text-neutral-400">Chocolate de lujo, vainilla bourbon, haba tonka.</div>
+              </button>
+            </div>
+            <div class="flex justify-center mt-8">
+              <button onclick="quizStep=0; renderQuizStep();" class="text-xs text-neutral-400 underline">Volver al paso anterior</button>
+            </div>
+          </div>
+        `;
+      } else if (quizStep === 2) {
+        container.innerHTML = `
+          <div>
+            <h3 class="text-lg md:text-xl font-serif text-neutral-100 text-center mb-8">¿Qué estela o intensidad prefieres dejar?</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <button onclick="answerQuiz('intensity', 'Ligera')" class="bg-neutral-950 hover:bg-neutral-900 border border-neutral-800 p-6 rounded-2xl text-center">
+                <div class="text-amber-400 font-serif mb-2">Ligera / Íntima</div>
+                <div class="text-xs text-neutral-400">Se siente al abrazar. Perfecta para oficina.</div>
+              </button>
+              <button onclick="answerQuiz('intensity', 'Equilibrada')" class="bg-neutral-950 hover:bg-neutral-900 border border-neutral-800 p-6 rounded-2xl text-center">
+                <div class="text-amber-400 font-serif mb-2">Moderada / Distinguida</div>
+                <div class="text-xs text-neutral-400">Ideal para destacar elegantemente, notoria pero balanceada.</div>
+              </button>
+              <button onclick="answerQuiz('intensity', 'Intensa')" class="bg-neutral-950 hover:bg-neutral-900 border border-neutral-800 p-6 rounded-2xl text-center">
+                <div class="text-amber-400 font-serif mb-2">Intensa / Alta Estela</div>
+                <div class="text-xs text-neutral-400">Para captar las miradas antes de entrar a un salón.</div>
+              </button>
+            </div>
+            <div class="flex justify-center mt-8">
+              <button onclick="quizStep=1; renderQuizStep();" class="text-xs text-neutral-400 underline">Volver al paso anterior</button>
+            </div>
+          </div>
+        `;
+      } else if (quizStep === 3 && recommendedPerfume) {
+        container.innerHTML = `
+          <div class="text-center animate-fadeIn">
+            <span class="inline-block bg-amber-400/10 border border-amber-400/30 px-4 py-1.5 rounded-full text-amber-400 text-xs mb-4">✨ ¡Tu Match Perfecto Encontrado!</span>
+            <h3 class="text-3xl font-serif text-neutral-100 mb-6">${recommendedPerfume.name}</h3>
+            <div class="max-w-md mx-auto bg-neutral-950 p-6 rounded-2xl border border-neutral-800 mb-6 text-center">
+              <p class="text-xs text-neutral-400 leading-relaxed mb-4">"${recommendedPerfume.description}"</p>
+              <div class="text-xs py-2 px-4 bg-neutral-900 rounded-full border border-neutral-800 inline-block text-amber-400">
+                Familia: ${recommendedPerfume.family} | Intensidad: ${recommendedPerfume.intensity}
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+              <button onclick="addToCart(${recommendedPerfume.id}, '100ml'); toggleCartDrawer(true);" class="bg-amber-400 text-neutral-950 px-8 py-3 rounded-full text-xs font-semibold">
+                Comprar Match ($${recommendedPerfume.price100ml})
+              </button>
+              <button onclick="openDetailModal(${recommendedPerfume.id})" class="bg-neutral-900 border border-neutral-800 px-6 py-3 rounded-full text-xs text-neutral-200">
+                Ver Notas Pirámide
+              </button>
+            </div>
+            <button onclick="quizStep=0; renderQuizStep();" class="text-xs text-neutral-500 mt-6 block mx-auto underline">Reiniciar Test</button>
+          </div>
+        `;
+      }
+    }
+
+    function answerQuiz(key, value) {
+      quizAnswers[key] = value;
+      if (key === 'gender') quizStep = 1;
+      else if (key === 'vibe') quizStep = 2;
+      else if (key === 'intensity') {
+        let scores = PERFUMES_DATA.map(perf => {
+          let score = 0;
+          if (quizAnswers.gender === 'Ambos' || perf.gender === 'Unisex' || perf.gender === quizAnswers.gender) score += 3;
+          if (quizAnswers.vibe === 'Fresco/Energizante' && perf.family === 'Cítrico') score += 5;
+          if (quizAnswers.vibe === 'Elegante/Seductor' && perf.family === 'Amaderado') score += 5;
+          if (quizAnswers.vibe === 'Romántico/Sensual' && perf.family === 'Floral') score += 5;
+          if (quizAnswers.vibe === 'Acogedor/Dulce' && perf.family === 'Dulce') score += 5;
+          return { perfume: perf, score };
+        });
+        scores.sort((a, b) => b.score - a.score);
+        recommendedPerfume = scores[0].perfume;
+        quizStep = 3;
+      }
+      renderQuizStep();
+    }
+
+    // --- CHECKOUT ---
+    function openCheckoutModal() {
+      checkoutStep = 1;
+      renderCheckoutStep();
+      document.getElementById('checkout-modal').classList.remove('hidden');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+    }
+
+    function renderCheckoutStep() {
+      const container = document.getElementById('checkout-step-content');
+      
+      document.getElementById('step-1-badge').className = `w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${checkoutStep >= 1 ? 'bg-amber-400 text-neutral-900' : 'bg-neutral-900 text-neutral-500'}`;
+      document.getElementById('step-2-badge').className = `w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${checkoutStep >= 2 ? 'bg-amber-400 text-neutral-900' : 'bg-neutral-900 text-neutral-500'}`;
+      document.getElementById('step-3-badge').className = `w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${checkoutStep === 3 ? 'bg-emerald-500 text-neutral-100' : 'bg-neutral-900 text-neutral-500'}`;
+
+      if (checkoutStep === 1) {
+        container.innerHTML = `
+          <form onsubmit="event.preventDefault(); checkoutStep=2; renderCheckoutStep();" class="space-y-4">
+            <h3 class="text-lg font-serif text-neutral-100 mb-4">Dirección de Entrega Premium</h3>
+            <div>
+              <label class="text-xs text-neutral-400 block mb-1">Nombre Completo</label>
+              <input type="text" required value="${deliveryData.name}" oninput="deliveryData.name=this.value" placeholder="Tu nombre completo" class="w-full bg-neutral-900 border border-neutral-800 text-neutral-200 px-4 py-2.5 rounded-xl text-xs outline-none">
+            </div>
+            <div>
+              <label class="text-xs text-neutral-400 block mb-1">Correo Electrónico</label>
+              <input type="email" required value="${deliveryData.email}" oninput="deliveryData.email=this.value" placeholder="correo@ejemplo.com" class="w-full bg-neutral-900 border border-neutral-800 text-neutral-200 px-4 py-2.5 rounded-xl text-xs outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs text-neutral-400 block mb-1">Dirección</label>
+                <input type="text" required value="${deliveryData.address}" oninput="deliveryData.address=this.value" placeholder="Calle, Número" class="w-full bg-neutral-900 border border-neutral-800 text-neutral-200 px-4 py-2.5 rounded-xl text-xs outline-none">
+              </div>
+              <div>
+                <label class="text-xs text-neutral-400 block mb-1">Ciudad</label>
+                <input type="text" required value="${deliveryData.city}" oninput="deliveryData.city=this.value" placeholder="Ciudad" class="w-full bg-neutral-900 border border-neutral-800 text-neutral-200 px-4 py-2.5 rounded-xl text-xs outline-none">
+              </div>
+            </div>
+            <div class="pt-6 border-t border-neutral-900 flex justify-end">
+              <button type="submit" class="bg-amber-400 text-neutral-950 px-8 py-2.5 rounded-full text-xs font-semibold">Siguiente →</button>
+            </div>
+          </form>
+        `;
+      } else if (checkoutStep === 2) {
+        container.innerHTML = `
+          <form onsubmit="event.preventDefault(); completeOrder();" class="space-y-4">
+            <h3 class="text-lg font-serif text-neutral-100 mb-4">Método de Pago Simulado</h3>
+            <div>
+              <label class="text-xs text-neutral-400 block mb-1">Número de Tarjeta</label>
+              <input type="text" required value="${paymentData.cardNum}" oninput="paymentData.cardNum=this.value" placeholder="4000 1234 5678 9010" class="w-full bg-neutral-900 border border-neutral-800 text-neutral-200 px-4 py-2.5 rounded-xl text-xs font-mono outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs text-neutral-400 block mb-1">Fecha de Expiración</label>
+                <input type="text" required value="${paymentData.expiry}" oninput="paymentData.expiry=this.value" placeholder="MM/AA" class="w-full bg-neutral-900 border border-neutral-800 text-neutral-200 px-4 py-2.5 rounded-xl text-xs font-mono outline-none">
+              </div>
+              <div>
+                <label class="text-xs text-neutral-400 block mb-1">Código CVV</label>
+                <input type="password" maxlength="3" required value="${paymentData.cvv}" oninput="paymentData.cvv=this.value" placeholder="***" class="w-full bg-neutral-900 border border-neutral-800 text-neutral-200 px-4 py-2.5 rounded-xl text-xs font-mono outline-none">
+              </div>
+            </div>
+            <div class="pt-6 border-t border-neutral-900 flex justify-between">
+              <button type="button" onclick="checkoutStep=1; renderCheckoutStep();" class="bg-neutral-900 border border-neutral-800 px-5 py-2.5 rounded-full text-xs text-neutral-400">Atrás</button>
+              <button type="submit" class="bg-amber-400 text-neutral-950 px-8 py-2.5 rounded-full text-xs font-semibold">Confirmar Pedido Simulado</button>
+            </div>
+          </form>
+        `;
+      } else if (checkoutStep === 3) {
+        container.innerHTML = `
+          <div class="text-center py-6">
+            <div class="w-16 h-16 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl">✓</div>
+            <h3 class="text-2xl font-serif text-neutral-100 mb-2">¡Pedido Realizado Exitosamente!</h3>
+            <p class="text-xs text-neutral-400 max-w-sm mx-auto leading-relaxed mb-6">
+              Gracias por tu pedido. El envío premium se procesará de forma inmediata.
+            </p>
+            <div class="flex justify-center gap-3">
+              <button onclick="closeCheckoutModal(); switchTab('orders');" class="bg-amber-400 text-neutral-950 px-6 py-2.5 rounded-full text-xs font-semibold">Ver Mis Pedidos</button>
+              <button onclick="closeCheckoutModal()" class="border border-neutral-800 text-neutral-300 px-6 py-2.5 rounded-full text-xs">Seguir Comprando</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function completeOrder() {
+      const total = cart.reduce((sum, item) => sum + (item.selectedPrice * item.qty), 0);
+      const newOrder = {
+        id: `LX-${Math.floor(1000 + Math.random() * 9000)}`,
+        date: "Hoy",
+        items: cart.map(i => ({ name: i.name, size: i.size, qty: i.qty, price: i.selectedPrice })),
+        total,
+        status: "Procesando"
+      };
+      orders.unshift(newOrder);
+      cart = [];
+      renderCart();
+      renderOrders();
+      checkoutStep = 3;
+      renderCheckoutStep();
+    }
+
+    // --- ORDERS ---
+    function renderOrders() {
+      const container = document.getElementById('orders-list-container');
+      if (orders.length === 0) {
+        container.innerHTML = `<div class="text-center py-16 bg-neutral-900/20 border border-neutral-800 rounded-2xl text-neutral-500 text-sm">No has realizado ningún pedido aún.</div>`;
+        return;
+      }
+
+      container.innerHTML = orders.map(order => `
+        <div class="bg-neutral-900/40 border border-neutral-800 rounded-2xl p-6">
+          <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 pb-4 border-b border-neutral-800">
+            <div><span class="text-xs text-neutral-500 block">ID del Pedido</span><span class="text-sm font-semibold font-mono text-neutral-200">${order.id}</span></div>
+            <div><span class="text-xs text-neutral-500 block">Fecha</span><span class="text-sm text-neutral-200">${order.date}</span></div>
+            <div>
+              <span class="text-xs text-neutral-500 block">Estado</span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-amber-400/15 text-amber-400 border border-amber-400/30 font-medium">
+                ● ${order.status}
+              </span>
+            </div>
+          </div>
+          <div class="py-4 space-y-3">
+            ${order.items.map(item => `
+              <div class="flex justify-between items-center text-sm">
+                <div class="flex items-center gap-2">
+                  <span class="text-neutral-400">${item.name}</span>
+                  <span class="text-neutral-500 text-xs">(${item.size})</span>
+                  <span class="text-neutral-500 font-semibold">x${item.qty}</span>
+                </div>
+                <span class="text-neutral-300 font-serif">$${item.price * item.qty}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="pt-4 border-t border-neutral-800 flex justify-between items-center text-sm font-semibold">
+            <span class="text-neutral-400">Total Facturado</span>
+            <span class="text-amber-400 text-base font-serif">$${order.total}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
